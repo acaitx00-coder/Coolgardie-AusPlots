@@ -1,0 +1,80 @@
+---
+title: "Vegetation monitoring in the Coolgardie bioregion"
+subtitle: "What do voucher inventories and point intercepts tell us across 30 Western Australian plots?"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+source("R/analyse.R", local = TRUE)
+knitr::opts_chunk$set(echo = FALSE, fig.width = 8, fig.height = 4.6, dpi = 120,
+                      fig.align = "center")
+green <- "#176154"
+rust <- "#a94a20"
+top <- head(taxa, 6)
+```
+
+<style>
+body { max-width: 52rem; margin: auto; padding: 2rem 1.3rem; color: #233d38; font: 17px/1.65 system-ui,sans-serif; }
+h1,h2 {font-family: Georgia,serif; line-height:1.16; color:#174e43}
+h1 {font-size:clamp(2rem,5vw,3.4rem)} h2 {margin-top:2.2rem}
+.subtitle {color:#52665d;font-size:1.13rem} a {color:#12655c} img {max-width:100%;height:auto}
+.caption {color:#53665d;font-size:.88rem;text-align:left} .figure {margin:1.5rem 0}
+</style>
+
+## Monitoring decision
+
+Retain a whole-plot plant inventory alongside point intercepts when the monitoring objective includes floristic diversity. Across the `r nrow(plots)` paired plots, voucher richness exceeded point-intercept richness on every visit. The median within-plot difference was **`r median(plots$gap)` taxa**. Point intercepts add a different measurement: how much cover a taxon contributes, and whether high cover is concentrated at a few plots.
+
+## Study area and sampling
+
+We used version 1 of the AusPlots Rangelands supplementary dataset, a national archive covering October 2010 to February 2016. The published site table has `r nrow(sites)` visits, including `r sum(wa)` in Western Australia. We selected all WA visits carrying the Coolgardie bioregion code (COO), including both WAACOO and WAGCOO prefixes. All `r nrow(plots)` visits matched the cover table and represent distinct plots across `r length(unique(plots$vegetation))` mapped major vegetation groups. These observations provide a historical baseline for the sampled plots.
+
+```{r locations, fig.cap="Figure 1. Sampled plot locations in geographic coordinates. Nearby plots can overlap.", fig.alt="Scatter map of sampled Coolgardie plots by longitude and latitude."}
+par(mar=c(4.3,4.4,1,1))
+plot(plots$longitude, plots$latitude, xlab="Longitude (°E)", ylab="Latitude (°N; negative = south)",
+     asp=1/cos(mean(plots$latitude)*pi/180), pch=21, bg=adjustcolor(green,0.55), col=green)
+```
+
+## Two measures of richness
+
+For each visit we used the published voucher richness and point-intercept richness. The latter was independently checked against the count of taxa with positive cover in the published matrix. The survey protocol uses 1,010 intercept positions per plot. Plants that occupy little horizontal area can occur inside a plot without being hit by a point. Timing and identification can also affect inventory counts. The two totals do not identify which individual taxa were missed.
+
+```{r richness, fig.cap="Figure 2. One line per sampled plot. Each line joins the two counts from the same visit.",fig.alt="Matched richness counts; voucher counts exceed point-intercept counts at all 30 plots."}
+par(mar=c(4,4,1,1))
+plot(c(1,2),range(c(plots$vouchers,plots$intercepts)),type="n",xaxt="n",xlim=c(.85,2.15),
+     xlab="",ylab="Recorded taxa per plot")
+axis(1,at=1:2,labels=c("Point intercepts","Voucher inventory"))
+segments(1,plots$intercepts,2,plots$vouchers,col=adjustcolor(green,.32))
+points(rep(1,nrow(plots)),plots$intercepts,pch=16,col=green)
+points(rep(2,nrow(plots)),plots$vouchers,pch=16,col=rust)
+```
+
+The median voucher count was **`r median(plots$vouchers)`**, compared with **`r median(plots$intercepts)`** by point intercept. Paired differences ranged from `r min(plots$gap)` to `r max(plots$gap)`. At `r plots$plot[which.max(plots$gap)]`, the counts were `r plots$vouchers[which.max(plots$gap)]` and `r plots$intercepts[which.max(plots$gap)]`, respectively. A low intercept count at a plot therefore warrants checking the inventory before interpreting the site as species-poor.
+
+## Which taxa accounted for the most cover?
+
+We ranked the `r nrow(taxa)` taxon labels detected by point intercept by mean percentage cover across all 30 plots. Each plot had equal weight. Zero cover in a plot was retained in its mean. Names follow the archived matrix and may include subspecies or other infraspecific labels.
+
+```{r cover, fig.cap="Figure 3. Mean cover across the study plots, including plot-level zeros. Labels follow the archived taxonomy.", fig.alt="Top six taxa ranked by arithmetic mean cover across all sampled plots."}
+par(mar=c(4,1,1,1))
+bars <- rev(seq_len(nrow(top)))
+plot(NA,xlim=c(0,max(top$mean_cover_pct)*1.23),ylim=c(.5,6.8),yaxt="n",
+     xlab="Mean cover across plots (%)",ylab="",bty="n")
+segments(0,bars,top$mean_cover_pct,bars,lwd=4,col=green)
+text(0,bars+.23,top$display_name,pos=4,offset=0,cex=.78)
+text(top$mean_cover_pct,bars,sprintf("%.2f",top$mean_cover_pct),pos=4,cex=.78)
+```
+
+*Triodia rigidissima* ranked first, averaging **`r sprintf("%.2f",top$mean_cover_pct[1])`%** across plots. It was recorded at **`r top$plots_detected[1]` of `r nrow(plots)`** plots and reached **`r round(top$max_cover_pct[1],1)`%** in one plot. Its rank reflects locally high cover. A regional mean alone would conceal where this grass contributes most to vegetation structure.
+
+## Implications for a repeat survey
+
+1. **Match the method to the field question.** Repeat the voucher inventory to assess changes in recorded floristic richness. Repeat the point-intercept transects to compare cover of common or structurally important taxa. Keep plot identifiers, sampling season, effort and identification level consistent.
+2. **Revisit contrasting plots.** Include plots with large and small richness gaps, and plots where *T. rigidissima* had both high and zero recorded cover. Spread revisits across the vegetation groups represented here. A repeat design focused only on the highest-cover plots would make increases and decreases harder to interpret across the network.
+3. **Interpret a change against field context.** Record seasonal conditions, recent fire or disturbance and any taxonomic revisions. A single visit at each site cannot establish temporal change. Plot locations and vegetation groups are unevenly represented, so these summaries describe the surveyed plots; a bioregion-wide estimate would require an appropriate sampling design and weights.
+
+## Data and reproducibility
+
+[Plot-level results](results/plot_summary.csv) · [Full cover ranking](results/taxon_cover.csv). Knit this document from the project root to regenerate both tables and all figures. The bundled input files are the original published site summary and cover matrix. Voucher counts are supplied by the data authors; the input does not contain voucher-by-species lists.
+
+Guerin, G., Sparrow, B., Tokmakoff, A., Smyth, A., Leitch, E., Baruch, Z. & Lowe, A. (2016). *Ausplots Rangelands supplementary dataset*, version 1. Terrestrial Ecosystem Research Network. [Dataset and citation](https://doi.org/10.4227/05/57C92730DBC06). Data reused under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The selection, figures and interpretation are derived for this independent portfolio exercise. [TERN survey manual and site codes](https://swift.rc.nectar.org.au/v1/AUTH_05bca33fce34447ba7033b9305947f11/static-web-assets/ausplots-rangelands-manual/v1.2.9/manual.pdf).
