@@ -1,5 +1,6 @@
 ---
 title: "Vegetation monitoring in the Coolgardie bioregion"
+author: "Kacey Cheng"
 subtitle: "What do voucher inventories and point intercepts tell us across 30 Western Australian plots?"
 output: html_document
 ---
@@ -23,11 +24,11 @@ h1 {font-size:clamp(2rem,5vw,3.4rem)} h2 {margin-top:2.2rem}
 
 ## Monitoring decision
 
-Retain a whole-plot plant inventory alongside point intercepts when the monitoring objective includes floristic diversity. Across the `r nrow(plots)` paired plots, voucher richness exceeded point-intercept richness on every visit. The median within-plot difference was **`r median(plots$gap)` taxa**. Point intercepts add a different measurement: how much cover a taxon contributes, and whether high cover is concentrated at a few plots.
+I recommend retaining a whole-plot plant inventory alongside point intercepts when the monitoring objective includes floristic diversity. Across the `r nrow(plots)` paired plots, voucher richness exceeded point-intercept richness on every visit. The median within-plot difference was **`r median(plots$gap)` taxa**. Point intercepts add a different measurement: how much cover a taxon contributes, and whether high cover is concentrated at a few plots.
 
 ## Study area and sampling
 
-We used version 1 of the AusPlots Rangelands supplementary dataset, a national archive covering October 2010 to February 2016. The published site table has `r nrow(sites)` visits, including `r sum(wa)` in Western Australia. We selected all WA visits carrying the Coolgardie bioregion code (COO), including both WAACOO and WAGCOO prefixes. All `r nrow(plots)` visits matched the cover table and represent distinct plots across `r length(unique(plots$vegetation))` mapped major vegetation groups. These observations provide a historical baseline for the sampled plots.
+I used version 1 of the AusPlots Rangelands supplementary dataset, a national archive covering October 2010 to February 2016. The published site table has `r nrow(sites)` visits, including `r sum(wa)` in Western Australia. I selected all WA visits carrying the Coolgardie bioregion code (COO), including both WAACOO and WAGCOO prefixes. All `r nrow(plots)` visits matched the cover table and represent distinct plots across `r length(unique(plots$vegetation))` mapped major vegetation groups. These observations provide a historical baseline for the sampled plots.
 
 ```{r locations, fig.cap="Figure 1. Sampled plot locations in geographic coordinates. Nearby plots can overlap.", fig.alt="Scatter map of sampled Coolgardie plots by longitude and latitude."}
 par(mar=c(4.3,4.4,1,1))
@@ -37,7 +38,7 @@ plot(plots$longitude, plots$latitude, xlab="Longitude (°E)", ylab="Latitude (°
 
 ## Two measures of richness
 
-For each visit we used the published voucher richness and point-intercept richness. The latter was independently checked against the count of taxa with positive cover in the published matrix. The survey protocol uses 1,010 intercept positions per plot. Plants that occupy little horizontal area can occur inside a plot without being hit by a point. Timing and identification can also affect inventory counts. The two totals do not identify which individual taxa were missed.
+For each visit I used the published voucher richness and point-intercept richness. The latter was independently checked against the count of taxa with positive cover in the published matrix. The survey protocol uses 1,010 intercept positions per plot. Plants that occupy little horizontal area can occur inside a plot without being hit by a point. Timing and identification can also affect inventory counts. The two totals do not identify which individual taxa were missed.
 
 ```{r richness, fig.cap="Figure 2. One line per sampled plot. Each line joins the two counts from the same visit.",fig.alt="Matched richness counts; voucher counts exceed point-intercept counts at all 30 plots."}
 par(mar=c(4,4,1,1))
@@ -53,7 +54,7 @@ The median voucher count was **`r median(plots$vouchers)`**, compared with **`r 
 
 ## Which taxa accounted for the most cover?
 
-We ranked the `r nrow(taxa)` taxon labels detected by point intercept by mean percentage cover across all 30 plots. Each plot had equal weight. Zero cover in a plot was retained in its mean. Names follow the archived matrix and may include subspecies or other infraspecific labels.
+I ranked the `r nrow(taxa)` taxon labels detected by point intercept by mean percentage cover across all 30 plots. Each plot had equal weight. Zero cover in a plot was retained in its mean. Names follow the archived matrix and may include subspecies or other infraspecific labels.
 
 ```{r cover, fig.cap="Figure 3. Mean cover across the study plots, including plot-level zeros. Labels follow the archived taxonomy.", fig.alt="Top six taxa ranked by arithmetic mean cover across all sampled plots."}
 par(mar=c(4,1,1,1))
@@ -77,4 +78,4 @@ text(top$mean_cover_pct,bars,sprintf("%.2f",top$mean_cover_pct),pos=4,cex=.78)
 
 [Plot-level results](results/plot_summary.csv) · [Full cover ranking](results/taxon_cover.csv). Knit this document from the project root to regenerate both tables and all figures. The bundled input files are the original published site summary and cover matrix. Voucher counts are supplied by the data authors; the input does not contain voucher-by-species lists.
 
-Guerin, G., Sparrow, B., Tokmakoff, A., Smyth, A., Leitch, E., Baruch, Z. & Lowe, A. (2016). *Ausplots Rangelands supplementary dataset*, version 1. Terrestrial Ecosystem Research Network. [Dataset and citation](https://doi.org/10.4227/05/57C92730DBC06). Data reused under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The selection, figures and interpretation are derived for this independent portfolio exercise. [TERN survey manual and site codes](https://swift.rc.nectar.org.au/v1/AUTH_05bca33fce34447ba7033b9305947f11/static-web-assets/ausplots-rangelands-manual/v1.2.9/manual.pdf).
+Guerin, G., Sparrow, B., Tokmakoff, A., Smyth, A., Leitch, E., Baruch, Z. & Lowe, A. (2016). *Ausplots Rangelands supplementary dataset*, version 1. Terrestrial Ecosystem Research Network. [Dataset and citation](https://doi.org/10.4227/05/57C92730DBC06). Data reused under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [TERN survey manual and site codes](https://swift.rc.nectar.org.au/v1/AUTH_05bca33fce34447ba7033b9305947f11/static-web-assets/ausplots-rangelands-manual/v1.2.9/manual.pdf).
